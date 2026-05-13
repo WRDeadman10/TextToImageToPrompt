@@ -1,5 +1,5 @@
 import json
-import openai
+from openai import OpenAI
 from typing import List, Dict, Any
 from ..config import Config
 
@@ -10,7 +10,7 @@ class OpenAIService:
         self.api_key = api_key or Config.OPENAI_API_KEY
         if not self.api_key:
             raise ValueError("OpenAI API Key is required.")
-        openai.api_key = self.api_key
+        self.client = OpenAI(api_key=self.api_key)
 
     def curate_best_images(self, description: str, images: List[Dict[str, str]]) -> List[str]:
         """
@@ -32,7 +32,7 @@ class OpenAIService:
         )
 
         try:
-            response = openai.ChatCompletion.create(
+            response = self.client.chat.completions.create(
                 model=Config.CURATION_MODEL,
                 messages=[
                     {"role": "system", "content": system_msg},
@@ -81,7 +81,7 @@ class OpenAIService:
         )
 
         try:
-            response = openai.ChatCompletion.create(
+            response = self.client.chat.completions.create(
                 model=Config.PROMPT_ENGINE_MODEL,
                 messages=[
                     {"role": "system", "content": system_msg},
